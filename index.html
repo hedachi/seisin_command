@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>精神コマンド</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'MS Gothic', 'Osaka-Mono', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            text-shadow: 0 0 20px #00ff88;
+            letter-spacing: 0.3em;
+        }
+
+        .commands {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            max-width: 800px;
+            padding: 0 2rem;
+        }
+
+        .command-btn {
+            background: linear-gradient(145deg, #2a2a4e, #1a1a3e);
+            border: 2px solid #00ff88;
+            color: #fff;
+            padding: 1.5rem 1rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .command-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 255, 136, 0.5);
+            border-color: #00ffff;
+        }
+
+        .command-btn:active {
+            transform: scale(0.95);
+        }
+
+        .emoji {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .effect-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .effect-emoji {
+            position: absolute;
+            font-size: 3rem;
+            animation: floatUp 2s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0.5) rotate(0deg);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-30vh) scale(1.5) rotate(180deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-60vh) scale(0.5) rotate(360deg);
+            }
+        }
+
+        .flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 998;
+            animation: flashAnim 0.5s ease-out;
+        }
+
+        @keyframes flashAnim {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 0.8; }
+        }
+
+        .command-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            font-weight: bold;
+            text-shadow: 0 0 30px currentColor;
+            pointer-events: none;
+            z-index: 1000;
+            animation: commandTextAnim 1.5s ease-out forwards;
+            white-space: nowrap;
+        }
+
+        @keyframes commandTextAnim {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            30% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            70% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+        }
+
+        .ripple {
+            position: fixed;
+            border-radius: 50%;
+            border: 3px solid;
+            pointer-events: none;
+            z-index: 997;
+            animation: rippleAnim 1s ease-out forwards;
+        }
+
+        @keyframes rippleAnim {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+            100% {
+                width: 800px;
+                height: 800px;
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="effect-overlay" id="effectOverlay"></div>
+
+    <div class="container">
+        <h1>精神コマンド</h1>
+        <div class="commands">
+            <button class="command-btn" data-command="気合" data-emoji="💪" data-color="#ff4444">
+                <span class="emoji">💪</span>
+                気合
+            </button>
+            <button class="command-btn" data-command="集中" data-emoji="🎯" data-color="#4444ff">
+                <span class="emoji">🎯</span>
+                集中
+            </button>
+            <button class="command-btn" data-command="加速" data-emoji="⚡" data-color="#ffff44">
+                <span class="emoji">⚡</span>
+                加速
+            </button>
+            <button class="command-btn" data-command="熱血" data-emoji="🔥" data-color="#ff8800">
+                <span class="emoji">🔥</span>
+                熱血
+            </button>
+            <button class="command-btn" data-command="魂" data-emoji="✨" data-color="#ff00ff">
+                <span class="emoji">✨</span>
+                魂
+            </button>
+            <button class="command-btn" data-command="必中" data-emoji="🎪" data-color="#00ffff">
+                <span class="emoji">🎪</span>
+                必中
+            </button>
+            <button class="command-btn" data-command="鉄壁" data-emoji="🛡️" data-color="#888888">
+                <span class="emoji">🛡️</span>
+                鉄壁
+            </button>
+            <button class="command-btn" data-command="直感" data-emoji="💫" data-color="#88ff88">
+                <span class="emoji">💫</span>
+                直感
+            </button>
+            <button class="command-btn" data-command="ひらめき" data-emoji="💡" data-color="#ffff88">
+                <span class="emoji">💡</span>
+                ひらめき
+            </button>
+            <button class="command-btn" data-command="幸運" data-emoji="🍀" data-color="#00ff88">
+                <span class="emoji">🍀</span>
+                幸運
+            </button>
+            <button class="command-btn" data-command="努力" data-emoji="📚" data-color="#8888ff">
+                <span class="emoji">📚</span>
+                努力
+            </button>
+            <button class="command-btn" data-command="祝福" data-emoji="🌟" data-color="#ffaa00">
+                <span class="emoji">🌟</span>
+                祝福
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const buttons = document.querySelectorAll('.command-btn');
+        const overlay = document.getElementById('effectOverlay');
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const command = btn.dataset.command;
+                const emoji = btn.dataset.emoji;
+                const color = btn.dataset.color;
+
+                // フラッシュエフェクト
+                const flash = document.createElement('div');
+                flash.className = 'flash';
+                flash.style.background = color;
+                document.body.appendChild(flash);
+                setTimeout(() => flash.remove(), 500);
+
+                // コマンドテキスト
+                const commandText = document.createElement('div');
+                commandText.className = 'command-text';
+                commandText.textContent = command;
+                commandText.style.color = color;
+                document.body.appendChild(commandText);
+                setTimeout(() => commandText.remove(), 1500);
+
+                // リップルエフェクト
+                const ripple = document.createElement('div');
+                ripple.className = 'ripple';
+                ripple.style.borderColor = color;
+                ripple.style.left = '50%';
+                ripple.style.top = '50%';
+                ripple.style.transform = 'translate(-50%, -50%)';
+                document.body.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 1000);
+
+                // 絵文字エフェクト
+                for (let i = 0; i < 15; i++) {
+                    setTimeout(() => {
+                        const emojiEl = document.createElement('div');
+                        emojiEl.className = 'effect-emoji';
+                        emojiEl.textContent = emoji;
+                        emojiEl.style.left = Math.random() * 100 + '%';
+                        emojiEl.style.top = Math.random() * 30 + 70 + '%';
+                        emojiEl.style.animationDelay = Math.random() * 0.3 + 's';
+                        overlay.appendChild(emojiEl);
+                        setTimeout(() => emojiEl.remove(), 2000);
+                    }, i * 50);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
